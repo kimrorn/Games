@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ល្បែងរត់ប្រណាំងវិធីគុណ - រហូតដល់ 10 នាក់ (មេ 2 - 9)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Kantumruy Pro', sans-serif;
+      user-select: none;
+      overflow-x: hidden;
+    }
+    .num-font {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    @keyframes cloudDrift {
+      0% { transform: translateX(110vw); }
+      100% { transform: translateX(-240px); }
+    }
+    .cloud-slow { animation: cloudDrift 34s linear infinite; }
+    .cloud-mid { animation: cloudDrift 24s linear infinite; animation-delay: -10s; }
+
+    @keyframes roadScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .scenery-track {
+      display: flex;
+      width: max-content;
+      animation: roadScroll 18s linear infinite;
+      animation-play-state: paused;
+    }
+    .grass-track {
+      display: flex;
+      width: max-content;
+      animation: roadScroll 10.5s linear infinite;
+      animation-play-state: paused;
+    }
+    .is-racing .scenery-track,
+    .is-racing .grass-track {
+      animation-play-state: running;
+    }
+
+    @keyframes runCycle {
+      0% {
+        transform: scaleX(-1) translateY(0px) rotate(0deg) scaleY(1);
+      }
+      25% {
+        transform: scaleX(-1) translateY(-9px) rotate(-8deg) scaleY(1.05);
+      }
+      50% {
+        transform: scaleX(-1) translateY(0px) rotate(-4deg) scaleY(0.95);
+      }
+      75% {
+        transform: scaleX(-1) translateY(-7px) rotate(-9deg) scaleY(1.04);
+      }
+      100% {
+        transform: scaleX(-1) translateY(0px) rotate(0deg) scaleY(1);
+      }
+    }
+    .runner-icon {
+      display: inline-block;
+      transform: scaleX(-1);
+      transform-origin: center bottom;
+    }
+    .is-racing .runner-icon {
+      animation: runCycle 0.36s ease-in-out infinite;
+    }
+
+    @keyframes dashGlow {
+      0% { filter: drop-shadow(0 0 0px #facc15); }
+      50% { filter: drop-shadow(0 0 18px #facc15) brightness(1.15); }
+      100% { filter: drop-shadow(0 0 0px #facc15); }
+    }
+    .dash-effect .runner-icon {
+      animation: runCycle 0.18s ease-in-out 2, dashGlow 0.45s ease-out;
+    }
+
+    @keyframes modalPop {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .modal-pop {
+      animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-800 min-h-screen">
+
+  <!-- ==================== ផ្ទាំងស្លាយសម្រាប់គ្រូ (HOST VIEW) ==================== -->
+  <div id="hostScreen" class="hidden min-h-screen flex flex-col bg-sky-100">
+
+    <!-- របារមុខងារខាងលើ -->
+    <header class="bg-indigo-950 text-white px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-md z-30">
+      <div class="flex items-center gap-2">
+        <img src="logo.png" alt="Logo" class="w-10 h-10 rounded-full object-cover border-2 border-amber-300 shadow" />
+        <div>
+          <h1 class="text-sm sm:text-lg font-bold text-amber-300 leading-tight">ប្រណាំងវិធីគុណ (មេ 2 - 9)</h1>
+          <p id="statusBanner" class="text-[11px] text-indigo-200">កំពុងភ្ជាប់ប្រព័ន្ធ...</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- ជ្រើសរើសចំនួនជួរ/សិស្ស (1 - 10 នាក់) -->
+        <div class="flex items-center gap-1 bg-indigo-900 px-2.5 py-1 rounded-xl border border-indigo-700 text-xs">
+          <span>👥</span>
+          <select id="playerCountSelect" onchange="changePlayerCount(this.value)" class="bg-transparent text-white font-bold outline-none cursor-pointer">
+            <option value="2" class="bg-slate-800">2 នាក់</option>
+            <option value="3" class="bg-slate-800" selected>3 នាក់</option>
+            <option value="4" class="bg-slate-800">4 នាក់</option>
+            <option value="5" class="bg-slate-800">5 នាក់</option>
+            <option value="6" class="bg-slate-800">6 នាក់</option>
+            <option value="7" class="bg-slate-800">7 នាក់</option>
+            <option value="8" class="bg-slate-800">8 នាក់</option>
+            <option value="9" class="bg-slate-800">9 នាក់</option>
+            <option value="10" class="bg-slate-800">10 នាក់</option>
+          </select>
+        </div>
+
+        <!-- ជ្រើសរើស៖ សំណួរផ្សេងគ្នា / សំណួររួមគ្នា -->
+        <div class="flex items-center bg-indigo-900 p-0.5 rounded-xl border border-indigo-700 text-xs">
+          <button id="modeDiffBtn" onclick="setQuestionMode('different')"
+                  class="px-2.5 py-1 rounded-lg font-bold bg-amber-400 text-slate-950 transition">
+            សំណួរផ្សេងគ្នា
+          </button>
+          <button id="modeSharedBtn" onclick="setQuestionMode('shared')"
+                  class="px-2.5 py-1 rounded-lg font-bold text-indigo-200 hover:text-white transition">
+            សំណួររួមគ្នា
+          </button>
+        </div>
+
+        <!-- កំណត់រយៈពេល -->
+        <div class="flex items-center gap-1 bg-indigo-900 px-2.5 py-1 rounded-xl border border-indigo-700 text-xs">
+          <span>⏱️</span>
+          <select id="timeSelect" class="bg-transparent text-white font-bold outline-none cursor-pointer">
+            <option value="1" class="bg-slate-800">1 នាទី</option>
+            <option value="3" class="bg-slate-800">3 នាទី</option>
+            <option value="5" class="bg-slate-800">5 នាទី</option>
+            <option value="10" class="bg-slate-800" selected>10 នាទី</option>
+            <option value="15" class="bg-slate-800">15 នាទី</option>
+          </select>
+        </div>
+
+        <!-- នាឡិការាប់ថយក្រោយ -->
+        <div class="bg-slate-900 border border-amber-400 px-2.5 py-0.5 rounded-xl">
+          <span id="clockText" class="num-font text-base sm:text-lg font-bold text-amber-300">10:00</span>
+        </div>
+
+        <!-- ប៊ូតុងពង្រីក QR ពេញអេក្រង់ -->
+        <button id="openQrFullscreenBtn" onclick="openQrModal()" class="bg-violet-600 hover:bg-violet-500 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold shadow transition">
+          🔍 ផ្ទាំង QR ធំ
+        </button>
+
+        <!-- ប៊ូតុងភ្លេង -->
+        <button onclick="toggleAudio()" class="bg-indigo-800 hover:bg-indigo-700 border border-indigo-600 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition">
+          <span id="audioBtnIcon">🔊</span>
+        </button>
+
+        <!-- ប៊ូតុងចាប់ផ្តើម -->
+        <button id="startBtn" onclick="startGame()" class="bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-bold px-3.5 py-1.5 rounded-xl text-xs sm:text-sm shadow transition">
+          ▶️ ចាប់ផ្តើម
+        </button>
+        <button id="restartBtn" onclick="resetGame()" class="hidden bg-rose-600 hover:bg-rose-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs sm:text-sm shadow transition">
+          🔄 លេងម្តងទៀត
+        </button>
+
+        <!-- ប៊ូតុងសាកល្បងលើអេក្រង់តែមួយ -->
+        <button onclick="toggleTestPanel()" class="bg-sky-700 hover:bg-sky-600 text-white px-2.5 py-1.5 rounded-xl text-xs font-semibold transition">
+          🎮 សាកល្បង
+        </button>
+      </div>
+    </header>
+
+    <!-- ផ្ទាំង QR CODE ធំច្បាស់ងាយស្កេន -->
+    <section id="qrPanel" class="bg-white border-b-2 border-indigo-200 px-4 py-3 shadow-sm z-20">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <span class="text-xs sm:text-sm font-bold text-indigo-950">
+            📱 ស្កេន QR Code តាមលេខរៀងសិស្ស (អាចលេងបាន 1–10 នាក់ មិនចាំបាច់ពេញចំនួនក៏ចាប់ផ្តើមបាន)
+          </span>
+          <button onclick="openQrModal()" class="bg-violet-100 hover:bg-violet-200 text-violet-900 border border-violet-300 text-xs font-bold px-3 py-1 rounded-lg transition">
+            ⛶ បង្ហាញផ្ទាំង QR ពេញអេក្រង់
+          </button>
+        </div>
+        <div id="qrCompactGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ទីលានប្រណាំង (មានការបង្ហាញសំណួរនៅផ្នែកខាងលើ មិនបាំងតួអង្គ) -->
+    <main id="raceStage" class="flex-1 flex flex-col justify-between relative overflow-hidden">
+
+      <!-- ផ្ទៃមេឃ + សំណួរផ្នែកខាងលើ + ទេសភាពអមសង្ខាងផ្លូវរំកិល -->
+      <div class="relative min-h-[120px] bg-gradient-to-b from-sky-400 via-sky-200 to-emerald-100 flex flex-col items-center justify-between pt-2 pb-0 overflow-hidden shrink-0">
+        <div class="cloud-slow absolute top-2 left-0 text-3xl opacity-85 pointer-events-none">☁️</div>
+        <div class="cloud-mid absolute top-7 left-0 text-2xl opacity-75 pointer-events-none">☁️</div>
+        <div class="absolute top-2 right-6 text-3xl pointer-events-none">☀️</div>
+
+        <!-- ប្រអប់បង្ហាញសំណួរនៅផ្នែកខាងលើ -->
+        <div id="topQuestionBox" class="hidden z-20 bg-white/95 backdrop-blur border-2 border-indigo-600 rounded-2xl px-5 py-1.5 shadow-lg text-center">
+          <div id="topQuestionModeLabel" class="text-[11px] font-bold text-indigo-700 uppercase tracking-wide">
+            សំណួររួមគ្នា
+          </div>
+          <div id="topQuestionContent" class="num-font text-2xl sm:text-3xl font-bold text-slate-900">
+            3 × 4 = ?
+          </div>
+        </div>
+
+        <!-- ទេសភាពអមសង្ខាងផ្លូវរំកិលជាប់គ្នាគ្មានដាច់ -->
+        <div class="w-full h-10 flex items-end overflow-hidden pointer-events-none z-10">
+          <div class="scenery-track whitespace-nowrap text-xl sm:text-2xl leading-none">
+            <span>🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
+            <span>🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
+            <span>🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
+            <span>សាលាបឋមសិក្សាសុភមង្គល 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
+            <span>🌲 🏡លោកគ្រូ គឹម រ៉ន  🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳&nbsp;</span>
+            <span>Telegram:@kimrorn 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
+            <span> 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌳 🌻 &nbsp;</span>
+            <span> 🌸 🌲 🏫 🌳 🌻 🏡 🌳 🌸 🌲 🏫 🌳 🌸 🌲 🏫 🌲&nbsp;</span>
+            <span> 🏫 🌳 🌻 🏡 &nbsp;</span>
+            <span> 🏫 🌳  &nbsp;</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ផ្លូវរត់ដែលអាចរីក ឬរួមតាមចំនួនសិស្ស -->
+      <div class="relative bg-amber-100 border-t-4 border-emerald-600 flex-1 flex flex-col justify-between">
+        <!-- ខ្សែទីបញ្ចប់ -->
+        <div class="absolute top-0 bottom-0 right-10 sm:right-16 w-3.5 z-10 border-x border-slate-900"
+             style="background-image: repeating-linear-gradient(45deg, #0f172a 0, #0f172a 8px, #ffffff 8px, #ffffff 16px);">
+        </div>
+
+        <!-- គន្លងរត់របស់សិស្សនឹងបង្កើតតាមចំនួនសិស្ស (រីកពេលតិច រួមពេលច្រើន) -->
+        <div id="lanesContainer" class="flex-1 flex flex-col"></div>
+
+        <!-- ស្មៅខាងក្រោមផ្លូវរំកិល -->
+        <div class="h-6 bg-emerald-600 border-t-2 border-emerald-700 flex items-center overflow-hidden shrink-0">
+          <div class="grass-track whitespace-nowrap text-xs text-emerald-100">
+            <span>🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 &nbsp;</span>
+            <span>🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 &nbsp;</span>
+            <span>🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 &nbsp;</span>
+            <span>🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿  &nbsp;</span>
+            <span>🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱  &nbsp;</span>
+            <span>🌿 🌱 🌼 🍀  &nbsp;</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ផ្ទាំងសាកល្បងផ្ទាល់លើអេក្រង់តែមួយ -->
+      <div id="testPanel" class="hidden bg-slate-900 text-white p-3 border-t-2 border-sky-500 z-30">
+        <div class="max-w-7xl mx-auto">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-sky-300">🎮 សាកល្បងលេងលើកុំព្យូទ័រ (ជំនួសទូរសព្ទសិស្ស)</span>
+            <button onclick="toggleTestPanel()" class="text-xs text-slate-400 hover:text-white">✕ បិទ</button>
+          </div>
+          <div id="testSlotsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== ផ្ទាំង QR CODE ពេញអេក្រង់ (FULLSCREEN QR MODAL) ==================== -->
+  <div id="qrFullscreenModal" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex flex-col justify-between p-4 sm:p-6 overflow-y-auto">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 pb-3">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-bold text-amber-300">📱 ស្កេន QR Code ដើម្បីចូលរួមប្រណាំង</h2>
+        <p class="text-xs sm:text-sm text-slate-300">សិស្សម្នាក់ៗស្កេន QR Code តាមលេខរៀងរបស់ខ្លួន (ចុចលើ QR ណាមួយដើម្បីពង្រីកធំបន្ថែម)</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="startGame(); closeQrModal();" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-sm shadow transition">
+          ▶️ ចាប់ផ្តើមប្រណាំងភ្លាម
+        </button>
+        <button onclick="closeQrModal()" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-4 py-2 rounded-xl text-sm transition">
+          ✕ បិទផ្ទាំង QR
+        </button>
+      </div>
+    </div>
+
+    <div id="qrModalGrid" class="my-auto py-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 max-w-7xl w-full mx-auto"></div>
+
+    <div class="text-center text-xs text-slate-400">
+      អាចលេងបានចាប់ពី 1 នាក់ ដល់ 10 នាក់ • ប្រព័ន្ធនឹងកែសម្រួលជួរទីលានតាមចំនួនសិស្សដោយស្វ័យប្រវត្តិ
+    </div>
+  </div>
+
+  <!-- ==================== ផ្ទាំងពង្រីក QR តែមួយ (SINGLE BIG QR ZOOM) ==================== -->
+  <div id="singleQrZoomModal" onclick="closeSingleQrZoom()" class="hidden fixed inset-0 bg-black/90 z-[60] flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="modal-pop bg-white text-slate-900 rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl border-4 border-amber-400">
+      <div id="zoomQrTitle" class="text-xl font-bold text-indigo-950 mb-1">សិស្សទី 1</div>
+      <div id="zoomQrSub" class="text-xs text-slate-500 mb-4">ស្កេនកូដខាងក្រោមដើម្បីចូលលេង</div>
+      <div id="zoomQrBox" class="flex justify-center items-center bg-white p-3 rounded-2xl border-2 border-slate-200 mx-auto w-[250px] h-[250px]"></div>
+      <button onclick="closeSingleQrZoom()" class="mt-5 w-full bg-indigo-950 hover:bg-indigo-900 text-white font-bold py-2.5 rounded-xl text-sm transition">
+        បិទ
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== ផ្ទាំងទូរសព្ទសិស្ស (PLAYER VIEW) ==================== -->
+  <div id="playerScreen" class="hidden min-h-screen bg-gradient-to-b from-indigo-950 via-indigo-900 to-slate-900 text-white flex flex-col justify-between p-4">
+
+    <div class="flex items-center justify-between bg-white/10 rounded-2xl px-4 py-2.5 border border-white/15">
+      <div class="flex items-center gap-2.5">
+        <span id="pHeaderAvatar" class="text-2xl">🐰</span>
+        <div>
+          <span id="pHeaderSlot" class="text-[11px] font-bold bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">សិស្សទី 1</span>
+          <div id="pHeaderName" class="text-sm font-bold mt-0.5">មិនទាន់ដាក់ឈ្មោះ</div>
+        </div>
+      </div>
+      <div class="text-right">
+        <span class="text-[11px] text-indigo-200 block">ពិន្ទុ</span>
+        <span id="pScoreText" class="num-font text-2xl font-bold text-amber-300">0</span>
+      </div>
+    </div>
+
+    <!-- បញ្ចូលឈ្មោះ -->
+    <div id="pJoinCard" class="my-auto bg-white text-slate-800 rounded-3xl p-6 max-w-sm w-full mx-auto shadow-xl text-center">
+      <div id="pJoinAvatar" class="text-5xl mb-2">🐰</div>
+      <h2 class="text-xl font-bold text-indigo-950">បញ្ចូលឈ្មោះរបស់អ្នក</h2>
+      <p id="pJoinHint" class="text-xs text-slate-500 mt-1 mb-4">ត្រៀមខ្លួនប្រណាំងវិធីគុណ</p>
+      <input id="pNameInput" type="text" maxlength="16" placeholder="ឈ្មោះសិស្ស..."
+             class="w-full px-4 py-2.5 rounded-xl border-2 border-indigo-200 focus:border-indigo-600 outline-none text-center font-bold mb-3" />
+      <button onclick="sendPlayerJoin()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl shadow transition">
+        ចូលលេង
+      </button>
+      <p id="pConnStatus" class="text-xs text-indigo-600 mt-2.5">កំពុងភ្ជាប់ទៅកាន់អេក្រង់គ្រូ...</p>
+    </div>
+
+    <!-- រង់ចាំគ្រូ -->
+    <div id="pWaitCard" class="hidden my-auto bg-white/10 border border-white/15 rounded-3xl p-6 max-w-sm w-full mx-auto text-center">
+      <div class="text-5xl mb-3 animate-bounce">⏳</div>
+      <h2 class="text-xl font-bold text-amber-300">រង់ចាំគ្រូចាប់ផ្តើម</h2>
+      <p class="text-sm text-indigo-100 mt-1">ឈ្មោះរបស់អ្នកត្រូវបានកត់ត្រាហើយ!</p>
+    </div>
+
+    <!-- ឆ្លើយសំណួរ -->
+    <div id="pQuizCard" class="hidden my-auto max-w-sm w-full mx-auto space-y-3">
+      <div id="pQuestionBox" class="bg-white text-slate-900 rounded-3xl p-4 text-center border-4 border-amber-400 shadow-xl">
+        <span id="pModeBadge" class="text-[11px] font-bold bg-indigo-100 text-indigo-800 px-2.5 py-0.5 rounded-full">
+          សំណួរ
+        </span>
+        <div id="pQuestionText" class="num-font text-4xl font-bold my-2">5 × 6 = ?</div>
+        <div id="pAnswerPreview" class="num-font h-12 bg-slate-100 border-2 border-indigo-300 rounded-xl flex items-center justify-center text-3xl font-bold text-indigo-700">
+          ?
+        </div>
+        <p id="pFeedback" class="text-xs font-bold mt-1.5 h-4 text-emerald-600"></p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="addDigit('1')" class="num-font bg-white/15 hover:bg-white/25 py-3 rounded-xl text-xl font-bold">1</button>
+        <button onclick="addDigit('2')" class="num-font bg-white/15 hover:bg-white/25 py-3 rounded-xl text-xl font-bold">2</button>
+        <button onclick="addDigit('3')" class="num-font bg-white/15 hover:bg-white/25 py-3 rounded-xl text-xl font-bold">3</button>
+        <button onclick="addDigit('4')" class="num-font bg-white/15 hover:bg-white/25 py-3 rounded-xl text-xl font-bold">4</button>
+        <button onclick="addDigit('5')" class="num-font bg-white/15 hover:bg-white/25 py-3 rounded-xl text-xl font-bold">5</button>
+        <button onclick="addDigit('6')" class="num-font bg-white/15 hover:bg-white/25 py-3 rounded-xl text-xl font-bold">6</button>
+        <button onclick="addDigit('7')" class="num-font bg-white/15 hover:bg-white/25 py-3 rounded-xl text-xl font-bold">7</button>
+        <button onclick="addDigit('8')" class="num-font bg-white/15 hover:bg-white/25 py-3 rounded-xl text-xl font-bold">8</button>
+        <button onclick="addDigit('9')" class="num-font bg-white/15 hover:bg-white/25 py-3 rounded-xl text-xl font-bold">9</button>
+        <button onclick="clearDigit()" class="bg-rose-600/80 hover:bg-rose-500 py-3 rounded-xl text-sm font-bold">លុប</button>
+        <button onclick="addDigit('0')" class="num-font bg-white/15 hover:bg-white/25 py-3 rounded-xl text-xl font-bold">0</button>
+        <button onclick="sendAnswer()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 py-3 rounded-xl text-base font-bold shadow">ឆ្លើយ ✓</button>
+      </div>
+    </div>
+
+    <!-- ចប់ការប្រកួតលើទូរសព្ទ -->
+    <div id="pEndCard" class="hidden my-auto bg-white text-slate-900 rounded-3xl p-6 max-w-sm w-full mx-auto text-center shadow-xl">
+      <div class="text-5xl mb-2">🏆</div>
+      <h2 id="pEndTitle" class="text-xl font-bold text-indigo-950">បញ្ចប់ការប្រកួត!</h2>
+      <p class="text-sm text-slate-600 mt-1">សូមមើលពានរង្វាន់នៅលើផ្ទាំងស្លាយ!</p>
+    </div>
+
+    <div class="text-center text-[11px] text-indigo-300/70">វិធីគុណ មេ 2 - 9</div>
+  </div>
+
+  <!-- ==================== ផ្ទាំងពានរង្វាន់ (PODIUM MODAL) ==================== -->
+  <div id="podiumOverlay" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4">
+    <div class="modal-pop bg-gradient-to-b from-indigo-900 to-slate-950 border-4 border-amber-400 rounded-3xl max-w-2xl w-full p-6 text-white text-center shadow-2xl">
+      <span id="podiumBadge" class="inline-block bg-amber-400 text-slate-950 text-xs font-bold px-3 py-1 rounded-full mb-2">
+        🏆 លទ្ធផលប្រណាំង
+      </span>
+      <h2 class="text-2xl sm:text-3xl font-bold text-amber-300 mb-5">ពានរង្វាន់ជ័យលាភី</h2>
+
+      <div id="podiumTopThree" class="grid grid-cols-3 gap-3 items-end max-w-lg mx-auto mb-5 pt-3">
+        <!-- លេខ 2 -->
+        <div class="flex flex-col items-center">
+          <div id="podAv2" class="text-4xl mb-1">🦊</div>
+          <p id="podName2" class="text-xs sm:text-sm font-bold truncate max-w-full">សិស្ស 2</p>
+          <p id="podPt2" class="num-font text-xs text-slate-300 mb-1.5">0 ពិន្ទុ</p>
+          <div class="w-full h-24 bg-gradient-to-t from-slate-500 to-slate-300 text-slate-900 rounded-t-2xl flex flex-col items-center justify-center font-bold">
+            <span class="text-2xl">🥈</span>
+            <span class="text-sm">លេខ 2</span>
+          </div>
+        </div>
+
+        <!-- លេខ 1 -->
+        <div class="flex flex-col items-center">
+          <div class="text-xl animate-bounce">👑</div>
+          <div id="podAv1" class="text-5xl mb-1">🐰</div>
+          <p id="podName1" class="text-sm sm:text-base font-bold text-amber-300 truncate max-w-full">សិស្ស 1</p>
+          <p id="podPt1" class="num-font text-xs sm:text-sm text-amber-200 font-bold mb-1.5">0 ពិន្ទុ</p>
+          <div class="w-full h-32 bg-gradient-to-t from-amber-600 to-yellow-300 text-slate-950 rounded-t-2xl flex flex-col items-center justify-center font-bold shadow-lg">
+            <span class="text-3xl">🏆</span>
+            <span class="text-base">លេខ 1</span>
+          </div>
+        </div>
+
+        <!-- លេខ 3 -->
+        <div class="flex flex-col items-center">
+          <div id="podAv3" class="text-4xl mb-1">🐼</div>
+          <p id="podName3" class="text-xs sm:text-sm font-bold truncate max-w-full">សិស្ស 3</p>
+          <p id="podPt3" class="num-font text-xs text-amber-200/80 mb-1.5">0 ពិន្ទុ</p>
+          <div class="w-full h-20 bg-gradient-to-t from-amber-900 to-amber-700 text-white rounded-t-2xl flex flex-col items-center justify-center font-bold">
+            <span class="text-2xl">🥉</span>
+            <span class="text-sm">លេខ 3</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- បញ្ជីចំណាត់ថ្នាក់បន្ថែម (សម្រាប់លេងច្រើននាក់) -->
+      <div id="otherRanksList" class="max-w-lg mx-auto mb-5 text-left space-y-1 max-h-36 overflow-y-auto"></div>
+
+      <button onclick="resetGame()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 py-2.5 rounded-xl shadow transition">
+        🔄 លេងម្តងទៀត
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const MAX_PLAYERS = 10;
+    const AVATAR = {
+      1: '🐰', 2: '🦊', 3: '🐼', 4: '🐸', 5: '🐯',
+      6: '🐨', 7: '🦁', 8: '🐵', 9: '🐷', 10: '🐧'
+    };
+    const LANE_COLORS = [
+      'bg-rose-600', 'bg-amber-600', 'bg-emerald-600', 'bg-sky-600', 'bg-violet-600',
+      'bg-fuchsia-600', 'bg-teal-600', 'bg-orange-600', 'bg-indigo-600', 'bg-pink-600'
+    ];
+    const TINT_COLORS = [
+      'bg-rose-50/50', 'bg-amber-50/50', 'bg-emerald-50/50', 'bg-sky-50/50', 'bg-violet-50/50',
+      'bg-fuchsia-50/50', 'bg-teal-50/50', 'bg-orange-50/50', 'bg-indigo-50/50', 'bg-pink-50/50'
+    ];
+
+    const FINISH_POS = 85;
+    const STEP_PER_CORRECT = 3.5;
+    const KNOCKOUT_GAP = 25;
+
+    const params = new URLSearchParams(window.location.search);
+    const qHost = params.get('host');
+    const qSlot = parseInt(params.get('slot'), 10);
+
+    // ==================== សំឡេង និងភ្លេង ====================
+    let ctx = null;
+    let soundOn = true;
+    let bgmTimer = null;
+    let bgmIdx = 0;
+
+    function ensureAudio() {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+    }
+
+    function beep(freq, dur, type = 'sine', vol = 0.12) {
+      if (!soundOn) return;
+      ensureAudio();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(vol, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + dur);
+    }
+
+    function startBgm() {
+      stopBgm();
+      const notes = [330, 392, 440, 523.25, 440, 392, 349.23, 440];
+      bgmIdx = 0;
+      bgmTimer = setInterval(() => {
+        if (!soundOn || !state.running) return;
+        beep(notes[bgmIdx % notes.length], 0.2, 'triangle', 0.07);
+        bgmIdx++;
+      }, 300);
+    }
+
+    function stopBgm() {
+      if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+      }
+    }
+
+    function toggleAudio() {
+      soundOn = !soundOn;
+      document.getElementById('audioBtnIcon').textContent = soundOn ? '🔊' : '🔇';
+      if (soundOn && state.running) startBgm();
+      else stopBgm();
+    }
+
+    // ==================== បង្កើតសំណួរមេ 2 ដល់ 9 ចៃដន្យ ====================
+    function makeQuestion(excludeKey = '') {
+      let a, b, key;
+      do {
+        a = Math.floor(Math.random() * 8) + 2;
+        b = Math.floor(Math.random() * 9) + 1;
+        key = `${a}x${b}`;
+      } while (key === excludeKey);
+      return { a, b, ans: a * b, key };
+    }
+
+    function createInitialPlayers() {
+      const obj = {};
+      for (let i = 1; i <= MAX_PLAYERS; i++) {
+        obj[i] = {
+          name: `សិស្សទី ${i}`,
+          joined: false,
+          score: 0,
+          pos: 3,
+          q: makeQuestion()
+        };
+      }
+      return obj;
+    }
+
+    // ==================== ស្ថានភាពកម្មវិធី ====================
+    let peer = null;
+    let currentRoomId = '';
+    let conns = {};
+    for (let i = 1; i <= MAX_PLAYERS; i++) conns[i] = null;
+    let countdown = null;
+
+    let state = {
+      running: false,
+      mode: 'different',
+      playerCount: 3,
+      secondsLeft: 600,
+      sharedQ: makeQuestion(),
+      players: createInitialPlayers()
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (qHost && qSlot >= 1 && qSlot <= MAX_PLAYERS) {
+        setupPlayer(qHost, qSlot);
+      } else {
+        setupHost();
+      }
+    });
+
+    function setQuestionMode(newMode) {
+      if (state.running) return;
+      state.mode = newMode;
+      const diffBtn = document.getElementById('modeDiffBtn');
+      const sharedBtn = document.getElementById('modeSharedBtn');
+
+      if (newMode === 'different') {
+        diffBtn.className = 'px-2.5 py-1 rounded-lg font-bold bg-amber-400 text-slate-950 transition';
+        sharedBtn.className = 'px-2.5 py-1 rounded-lg font-bold text-indigo-200 hover:text-white transition';
+      } else {
+        sharedBtn.className = 'px-2.5 py-1 rounded-lg font-bold bg-amber-400 text-slate-950 transition';
+        diffBtn.className = 'px-2.5 py-1 rounded-lg font-bold text-indigo-200 hover:text-white transition';
+      }
+      renderTestPanel();
+    }
+
+    function changePlayerCount(val) {
+      if (state.running) return;
+      state.playerCount = Math.min(MAX_PLAYERS, Math.max(1, parseInt(val, 10) || 3));
+      buildLanesDOM();
+      renderLanes();
+      renderQrCards();
+      renderTestPanel();
+    }
+
+    function setupHost() {
+      document.getElementById('hostScreen').classList.remove('hidden');
+
+      try {
+        if (window.location.protocol !== 'blob:' && window.location.search) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } catch (e) {}
+
+      buildLanesDOM();
+      renderQrCards();
+      renderLanes();
+      renderTestPanel();
+
+      currentRoomId = 'mathrace-' + Math.random().toString(36).substring(2, 8);
+      peer = new Peer(currentRoomId);
+
+      peer.on('open', (id) => {
+        currentRoomId = id;
+        document.getElementById('statusBanner').textContent = 'រួចរាល់! អាចស្កេន QR Code ចូលលេង 1–10 នាក់';
+        populateAllQRCodes(id);
+      });
+
+      peer.on('error', () => {
+        document.getElementById('statusBanner').textContent = 'បណ្តាញមានបញ្ហា — អ្នកអាចចុច «សាកល្បង» ដើម្បីលេងផ្ទាល់បាន';
+      });
+
+      peer.on('connection', (conn) => {
+        conn.on('data', (msg) => onPlayerMsg(conn, msg));
+      });
+
+      document.getElementById('timeSelect').addEventListener('change', (e) => {
+        if (!state.running) {
+          state.secondsLeft = parseInt(e.target.value, 10) * 60;
+          renderClock();
+        }
+      });
+    }
+
+    function cleanBaseHref() {
+      let url = window.location.href.split('?')[0];
+      if (url.startsWith('blob:')) url = url.replace(/^blob:/, '');
+      return url;
+    }
+
+    function getJoinUrl(hostId, slot) {
+      return `${cleanBaseHref()}?host=${encodeURIComponent(hostId)}&slot=${slot}`;
+    }
+
+    function renderQrCards() {
+      const compactGrid = document.getElementById('qrCompactGrid');
+      const modalGrid = document.getElementById('qrModalGrid');
+      const count = state.playerCount;
+
+      compactGrid.innerHTML = '';
+      modalGrid.innerHTML = '';
+
+      for (let slot = 1; slot <= count; slot++) {
+        const p = state.players[slot];
+        const badgeClass = LANE_COLORS[(slot - 1) % LANE_COLORS.length];
+
+        // កាតក្នុងផ្ទាំងស្លាយ (ធំច្បាស់)
+        compactGrid.innerHTML += `
+          <div onclick="openSingleQrZoom(${slot})" title="ចុចដើម្បីពង្រីក QR ធំ"
+               class="cursor-pointer flex items-center gap-3 bg-slate-50 hover:bg-indigo-50/70 border-2 border-slate-200 hover:border-indigo-400 rounded-2xl p-2.5 transition">
+            <div class="bg-white p-1.5 rounded-xl border border-slate-200 shrink-0">
+              <div id="qrSmall-${slot}" class="w-[96px] h-[96px] flex items-center justify-center"></div>
+            </div>
+            <div class="min-w-0 flex-1">
+              <span class="inline-block text-xs font-bold ${badgeClass} text-white px-2.5 py-0.5 rounded-full">
+                ទី ${slot} • ${AVATAR[slot]}
+              </span>
+              <p id="qrName-${slot}" class="font-bold text-sm text-slate-800 truncate mt-1">
+                ${p.joined ? p.name : `រង់ចាំសិស្សទី ${slot}`}
+              </p>
+              <p id="qrState-${slot}" class="text-xs ${p.joined ? 'text-emerald-700 font-bold' : 'text-slate-500'}">
+                ${p.joined ? '✅ បានចូលរួម' : 'ចុចពង្រីក ឬស្កេន'}
+              </p>
+            </div>
+          </div>
+        `;
+
+        // កាតក្នុងផ្ទាំងពេញអេក្រង់ (ធំខ្លាំងងាយស្កេនពីចម្ងាយ)
+        modalGrid.innerHTML += `
+          <div onclick="openSingleQrZoom(${slot})"
+               class="cursor-pointer bg-white text-slate-900 rounded-2xl p-3 flex flex-col items-center text-center shadow-lg border-2 border-amber-300 hover:scale-[1.02] transition">
+            <span class="text-xs font-bold ${badgeClass} text-white px-3 py-0.5 rounded-full mb-2">
+              សិស្សទី ${slot} • ${AVATAR[slot]}
+            </span>
+            <div id="qrBig-${slot}" class="w-[150px] h-[150px] flex items-center justify-center bg-white"></div>
+            <p id="qrBigName-${slot}" class="font-bold text-sm text-indigo-950 truncate w-full mt-2">
+              ${p.joined ? p.name : `រង់ចាំស្កេន...`}
+            </p>
+            <span class="text-[11px] text-indigo-600 mt-0.5">🔍 ចុចពង្រីក</span>
+          </div>
+        `;
+      }
+
+      if (currentRoomId) {
+        populateAllQRCodes(currentRoomId);
+      }
+    }
+
+    function populateAllQRCodes(hostId) {
+      for (let slot = 1; slot <= state.playerCount; slot++) {
+        const url = getJoinUrl(hostId, slot);
+        const smallBox = document.getElementById(`qrSmall-${slot}`);
+        const bigBox = document.getElementById(`qrBig-${slot}`);
+        if (smallBox) {
+          smallBox.innerHTML = '';
+          new QRCode(smallBox, {
+            text: url,
+            width: 92,
+            height: 92,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+        if (bigBox) {
+          bigBox.innerHTML = '';
+          new QRCode(bigBox, {
+            text: url,
+            width: 146,
+            height: 146,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+      }
+    }
+
+    function openQrModal() {
+      renderQrCards();
+      document.getElementById('qrFullscreenModal').classList.remove('hidden');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qrFullscreenModal').classList.add('hidden');
+    }
+
+    function openSingleQrZoom(slot) {
+      const p = state.players[slot];
+      document.getElementById('zoomQrTitle').textContent = `${AVATAR[slot]} សិស្សទី ${slot}${p.joined ? ' — ' + p.name : ''}`;
+      document.getElementById('zoomQrSub').textContent = 'ដាក់កាមេរ៉ាទូរសព្ទស្កេន QR Code នេះ';
+      const box = document.getElementById('zoomQrBox');
+      box.innerHTML = '';
+      if (currentRoomId) {
+        new QRCode(box, {
+          text: getJoinUrl(currentRoomId, slot),
+          width: 224,
+          height: 224,
+          colorDark: '#0f172a',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      }
+      document.getElementById('singleQrZoomModal').classList.remove('hidden');
+    }
+
+    function closeSingleQrZoom() {
+      document.getElementById('singleQrZoomModal').classList.add('hidden');
+    }
+
+    // ==================== ជួរទីលានរីក ឬរួមតាមចំនួនសិស្ស ====================
+    function buildLanesDOM() {
+      const container = document.getElementById('lanesContainer');
+      const count = state.playerCount;
+
+      // កំណត់ទំហំតួអង្គ និងអក្សរតាមចំនួនសិស្ស (ធំពេលតិច រួមតូចពេលច្រើន)
+      let avatarSizeClass = 'text-4xl sm:text-5xl';
+      let tagTextClass = 'text-xs';
+      let minRowPx = 68;
+
+      if (count <= 3) {
+        avatarSizeClass = 'text-4xl sm:text-5xl';
+        tagTextClass = 'text-xs';
+        minRowPx = 88;
+      } else if (count <= 5) {
+        avatarSizeClass = 'text-3xl sm:text-4xl';
+        tagTextClass = 'text-xs';
+        minRowPx = 64;
+      } else if (count <= 7) {
+        avatarSizeClass = 'text-2xl sm:text-3xl';
+        tagTextClass = 'text-[11px]';
+        minRowPx = 48;
+      } else {
+        // 8 - 10 នាក់
+        avatarSizeClass = 'text-xl sm:text-2xl';
+        tagTextClass = 'text-[10px]';
+        minRowPx = 38;
+      }
+
+      container.innerHTML = '';
+      for (let s = 1; s <= count; s++) {
+        const p = state.players[s];
+        const badgeBg = LANE_COLORS[(s - 1) % LANE_COLORS.length];
+        const tintBg = TINT_COLORS[(s - 1) % TINT_COLORS.length];
+        const borderClass = s < count ? 'border-b-2 border-dashed border-amber-300' : '';
+
+        container.innerHTML += `
+          <div style="min-height: ${minRowPx}px;"
+               class="relative flex-1 ${borderClass} ${tintBg} flex items-center transition-all duration-300">
+            <div class="absolute left-2.5 top-1 ${badgeBg} text-white ${tagTextClass} font-bold px-2 py-0.5 rounded-full z-10 shadow-sm">
+              ${AVATAR[s]} <span id="laneName${s}">${p.name}</span> • <span id="laneScore${s}" class="num-font">${p.score}</span>
+            </div>
+            <div id="runner${s}" class="absolute bottom-1 transition-all duration-500 ease-out flex flex-col items-center z-20" style="left: ${p.pos}%;">
+              <span class="runner-icon ${avatarSizeClass} select-none">${AVATAR[s]}</span>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function onPlayerMsg(conn, msg) {
+      const slot = parseInt(msg.slot, 10);
+      if (slot < 1 || slot > MAX_PLAYERS) return;
+
+      // បើសិស្សស្កេន slot ធំជាងចំនួនដែលកំពុងកំណត់ ពង្រីកចំនួនជួរដោយស្វ័យប្រវត្តិ (មុនពេលចាប់ផ្តើម)
+      if (!state.running && slot > state.playerCount) {
+        state.playerCount = slot;
+        document.getElementById('playerCountSelect').value = String(slot);
+        buildLanesDOM();
+        renderQrCards();
+      }
+
+      if (msg.type === 'JOIN') {
+        conns[slot] = conn;
+        const pName = (msg.name || '').trim() || `សិស្សទី ${slot}`;
+        state.players[slot].name = pName;
+        state.players[slot].joined = true;
+
+        const nEl = document.getElementById(`qrName-${slot}`);
+        const sEl = document.getElementById(`qrState-${slot}`);
+        const bnEl = document.getElementById(`qrBigName-${slot}`);
+        if (nEl) nEl.textContent = pName;
+        if (bnEl) bnEl.textContent = pName;
+        if (sEl) {
+          sEl.textContent = '✅ បានចូលរួម';
+          sEl.className = 'text-xs text-emerald-700 font-bold';
+        }
+
+        renderLanes();
+        renderTestPanel();
+
+        conn.send({
+          type: 'JOINED',
+          running: state.running,
+          mode: state.mode,
+          question: state.mode === 'shared' ? state.sharedQ : state.players[slot].q,
+          score: state.players[slot].score
+        });
+      }
+
+      if (msg.type === 'ANSWER') {
+        evaluateAnswer(slot, parseInt(msg.val, 10));
+      }
+    }
+
+    function startGame() {
+      ensureAudio();
+      closeQrModal();
+      closeSingleQrZoom();
+
+      const mins = parseInt(document.getElementById('timeSelect').value, 10);
+      state.secondsLeft = mins * 60;
+      state.running = true;
+      state.sharedQ = makeQuestion();
+
+      for (let s = 1; s <= state.playerCount; s++) {
+        state.players[s].score = 0;
+        state.players[s].pos = 3;
+        state.players[s].q = makeQuestion();
+      }
+
+      document.getElementById('qrPanel').classList.add('hidden');
+      document.getElementById('openQrFullscreenBtn').classList.add('hidden');
+      document.getElementById('startBtn').classList.add('hidden');
+      document.getElementById('restartBtn').classList.remove('hidden');
+      document.getElementById('podiumOverlay').classList.add('hidden');
+      document.getElementById('raceStage').classList.add('is-racing');
+
+      buildLanesDOM();
+      updateTopQuestionUI();
+      renderClock();
+      renderLanes();
+      renderTestPanel();
+      startBgm();
+
+      for (let s = 1; s <= state.playerCount; s++) {
+        if (conns[s] && conns[s].open) {
+          conns[s].send({
+            type: 'START',
+            mode: state.mode,
+            question: state.mode === 'shared' ? state.sharedQ : state.players[s].q
+          });
+        }
+      }
+
+      if (countdown) clearInterval(countdown);
+      countdown = setInterval(() => {
+        if (!state.running) return;
+        state.secondsLeft--;
+        renderClock();
+        if (state.secondsLeft <= 0) {
+          endGame('⏱️ អស់ម៉ោងប្រកួត!');
+        }
+      }, 1000);
+    }
+
+    function updateTopQuestionUI(noteText = '') {
+      const box = document.getElementById('topQuestionBox');
+      const modeLbl = document.getElementById('topQuestionModeLabel');
+      const content = document.getElementById('topQuestionContent');
+      box.classList.remove('hidden');
+
+      if (state.mode === 'shared') {
+        modeLbl.textContent = noteText || 'សំណួររួមគ្នា (ឆ្លើយត្រូវមុនគេ រត់ទៅមុន)';
+        content.textContent = `${state.sharedQ.a} × ${state.sharedQ.b} = ?`;
+      } else {
+        modeLbl.textContent = 'មុខងារ៖ សំណួរផ្សេងគ្នា (មើលសំណួរលើទូរសព្ទសិស្សម្នាក់ៗ)';
+        content.textContent = 'មេ 2 ដល់ មេ 9';
+      }
+    }
+
+    function evaluateAnswer(slot, val) {
+      if (!state.running || slot > state.playerCount) return;
+      const p = state.players[slot];
+      const activeQ = state.mode === 'shared' ? state.sharedQ : p.q;
+
+      if (val === activeQ.ans) {
+        beep(659.25, 0.12, 'sine', 0.18);
+        setTimeout(() => beep(880, 0.18, 'sine', 0.18), 80);
+
+        p.score += 10;
+        p.pos = Math.min(FINISH_POS, p.pos + STEP_PER_CORRECT);
+
+        const runnerEl = document.getElementById(`runner${slot}`);
+        if (runnerEl) {
+          runnerEl.classList.remove('dash-effect');
+          void runnerEl.offsetWidth;
+          runnerEl.classList.add('dash-effect');
+        }
+
+        renderLanes();
+
+        const otherSlots = [];
+        for (let s = 1; s <= state.playerCount; s++) {
+          if (s !== slot) otherSlots.push(state.players[s].pos);
+        }
+        const othersMax = otherSlots.length ? Math.max(...otherSlots) : 0;
+
+        if (p.pos >= FINISH_POS && (otherSlots.length === 0 || (p.pos - othersMax) >= KNOCKOUT_GAP)) {
+          if (conns[slot]) conns[slot].send({ type: 'RESULT', ok: true, score: p.score });
+          endGame(`⚡ ${p.name} ឈ្នះដាច់!`);
+          return;
+        } else if (p.pos >= FINISH_POS) {
+          if (conns[slot]) conns[slot].send({ type: 'RESULT', ok: true, score: p.score });
+          endGame(`🏁 ${p.name} ដល់ទីមុនគេ!`);
+          return;
+        }
+
+        if (state.mode === 'shared') {
+          state.sharedQ = makeQuestion(state.sharedQ.key);
+          updateTopQuestionUI(`⚡ ${p.name} ឆ្លើយត្រូវមុន (+10)`);
+          renderTestPanel();
+
+          for (let s = 1; s <= state.playerCount; s++) {
+            if (conns[s] && conns[s].open) {
+              conns[s].send({
+                type: 'NEXT_SHARED',
+                question: state.sharedQ,
+                winnerSlot: slot,
+                winnerName: p.name,
+                score: state.players[s].score
+              });
+            }
+          }
+        } else {
+          p.q = makeQuestion(p.q.key);
+          renderTestPanel();
+          if (conns[slot] && conns[slot].open) {
+            conns[slot].send({
+              type: 'NEXT_OWN',
+              question: p.q,
+              score: p.score
+            });
+          }
+        }
+      } else {
+        beep(180, 0.2, 'sawtooth', 0.14);
+        p.pos = Math.max(3, p.pos - 1.5);
+        renderLanes();
+        if (conns[slot] && conns[slot].open) {
+          conns[slot].send({ type: 'RESULT', ok: false, score: p.score });
+        }
+      }
+    }
+
+    function endGame(reason) {
+      state.running = false;
+      clearInterval(countdown);
+      stopBgm();
+      beep(523.25, 0.16, 'triangle', 0.2);
+      setTimeout(() => beep(783.99, 0.3, 'triangle', 0.2), 140);
+
+      document.getElementById('raceStage').classList.remove('is-racing');
+      document.getElementById('topQuestionBox').classList.add('hidden');
+      document.getElementById('podiumBadge').textContent = reason;
+
+      const list = [];
+      for (let s = 1; s <= state.playerCount; s++) {
+        list.push({ slot: s, ...state.players[s] });
+      }
+      list.sort((a, b) => (b.score - a.score) || (b.pos - a.pos));
+
+      // បង្ហាញពានទី 1, ទី 2, ទី 3 (បើមានតិចជាង 3 នាក់ លាក់កន្លែងដែលមិនមាន)
+      for (let rank = 1; rank <= 3; rank++) {
+        const item = list[rank - 1];
+        const avEl = document.getElementById(`podAv${rank}`);
+        const nmEl = document.getElementById(`podName${rank}`);
+        const ptEl = document.getElementById(`podPt${rank}`);
+        if (item) {
+          avEl.parentElement.classList.remove('opacity-0', 'pointer-events-none');
+          avEl.textContent = AVATAR[item.slot];
+          nmEl.textContent = item.name;
+          ptEl.textContent = `${item.score} ពិន្ទុ`;
+        } else {
+          avEl.parentElement.classList.add('opacity-0', 'pointer-events-none');
+        }
+      }
+
+      // ចំណាត់ថ្នាក់ទី 4 ដល់ទី 10
+      const extraBox = document.getElementById('otherRanksList');
+      if (list.length > 3) {
+        extraBox.innerHTML = list.slice(3).map((item, idx) => `
+          <div class="flex items-center justify-between bg-white/10 px-3 py-1.5 rounded-xl text-xs">
+            <span>#${idx + 4} ${AVATAR[item.slot]} <strong>${item.name}</strong></span>
+            <span class="num-font text-amber-300 font-bold">${item.score} ពិន្ទុ</span>
+          </div>
+        `).join('');
+      } else {
+        extraBox.innerHTML = '';
+      }
+
+      document.getElementById('podiumOverlay').classList.remove('hidden');
+
+      for (let s = 1; s <= state.playerCount; s++) {
+        if (conns[s] && conns[s].open) conns[s].send({ type: 'END', reason });
+      }
+
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 110, spread: 75, origin: { y: 0.6 } });
+      }
+    }
+
+    function resetGame() {
+      state.running = false;
+      clearInterval(countdown);
+      stopBgm();
+
+      const mins = parseInt(document.getElementById('timeSelect').value, 10);
+      state.secondsLeft = mins * 60;
+
+      for (let s = 1; s <= MAX_PLAYERS; s++) {
+        state.players[s].score = 0;
+        state.players[s].pos = 3;
+      }
+
+      document.getElementById('podiumOverlay').classList.add('hidden');
+      document.getElementById('qrPanel').classList.remove('hidden');
+      document.getElementById('openQrFullscreenBtn').classList.remove('hidden');
+      document.getElementById('startBtn').classList.remove('hidden');
+      document.getElementById('restartBtn').classList.add('hidden');
+      document.getElementById('topQuestionBox').classList.add('hidden');
+      document.getElementById('raceStage').classList.remove('is-racing');
+
+      buildLanesDOM();
+      renderClock();
+      renderLanes();
+      renderQrCards();
+      renderTestPanel();
+    }
+
+    function renderClock() {
+      const m = Math.floor(state.secondsLeft / 60).toString().padStart(2, '0');
+      const s = (state.secondsLeft % 60).toString().padStart(2, '0');
+      document.getElementById('clockText').textContent = `${m}:${s}`;
+    }
+
+    function renderLanes() {
+      for (let s = 1; s <= state.playerCount; s++) {
+        const p = state.players[s];
+        const nm = document.getElementById(`laneName${s}`);
+        const sc = document.getElementById(`laneScore${s}`);
+        const rn = document.getElementById(`runner${s}`);
+        if (nm) nm.textContent = p.name;
+        if (sc) sc.textContent = p.score;
+        if (rn) rn.style.left = `${p.pos}%`;
+      }
+    }
+
+    // ==================== សាកល្បងផ្ទាល់លើអេក្រង់តែមួយ ====================
+    function toggleTestPanel() {
+      document.getElementById('testPanel').classList.toggle('hidden');
+      renderTestPanel();
+    }
+
+    function renderTestPanel() {
+      const grid = document.getElementById('testSlotsGrid');
+      if (!grid) return;
+      const items = [];
+      for (let s = 1; s <= state.playerCount; s++) {
+        const p = state.players[s];
+        const q = state.mode === 'shared' ? state.sharedQ : p.q;
+        items.push(`
+          <div class="bg-slate-800 border border-slate-700 rounded-xl p-2 flex flex-col gap-1.5">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-bold truncate">${AVATAR[s]} ${p.name}</span>
+              <span class="num-font text-amber-300 font-bold shrink-0">${p.score} pts</span>
+            </div>
+            ${!state.running ? `
+              <div class="flex gap-1">
+                <input id="tName${s}" type="text" placeholder="សិស្ស ${s}" value="${p.joined ? p.name : ''}"
+                       class="bg-slate-900 border border-slate-600 rounded px-2 py-0.5 text-xs flex-1 min-w-0 text-white" />
+                <button onclick="testJoin(${s})" class="bg-emerald-600 hover:bg-emerald-500 text-xs font-bold px-2 py-0.5 rounded shrink-0">ចូល</button>
+              </div>
+            ` : `
+              <div class="flex items-center justify-between bg-slate-900 px-2 py-1 rounded-lg">
+                <span class="num-font text-xs font-bold text-amber-300">${q.a}×${q.b}=?</span>
+                <div class="flex gap-1">
+                  <button onclick="evaluateAnswer(${s}, ${q.ans})" class="bg-emerald-600 hover:bg-emerald-500 text-xs font-bold px-1.5 py-0.5 rounded">✓${q.ans}</button>
+                  <button onclick="evaluateAnswer(${s}, -1)" class="bg-rose-600 hover:bg-rose-500 text-xs font-bold px-1.5 py-0.5 rounded">✗</button>
+                </div>
+              </div>
+            `}
+          </div>
+        `);
+      }
+      grid.innerHTML = items.join('');
+    }
+
+    function testJoin(s) {
+      const nm = document.getElementById(`tName${s}`).value.trim() || `សិស្សទី ${s}`;
+      state.players[s].name = nm;
+      state.players[s].joined = true;
+      const qrN = document.getElementById(`qrName-${s}`);
+      const qrS = document.getElementById(`qrState-${s}`);
+      if (qrN) qrN.textContent = nm;
+      if (qrS) qrS.textContent = '✅ បានចូល (សាកល្បង)';
+      renderLanes();
+      renderTestPanel();
+    }
+
+    // ==================== ផ្នែកទូរសព្ទសិស្ស (PLAYER) ====================
+    let linkToHost = null;
+    let digits = '';
+
+    function setupPlayer(hostId, slot) {
+      const av = AVATAR[slot] || '🏃';
+      document.getElementById('playerScreen').classList.remove('hidden');
+      document.getElementById('pHeaderAvatar').textContent = av;
+      document.getElementById('pJoinAvatar').textContent = av;
+      document.getElementById('pHeaderSlot').textContent = `សិស្សទី ${slot}`;
+      document.getElementById('pJoinHint').textContent = `អ្នកកំពុងចូលជា ${av} សិស្សទី ${slot}`;
+
+      const pClient = new Peer();
+      pClient.on('open', () => {
+        linkToHost = pClient.connect(hostId);
+        linkToHost.on('open', () => {
+          document.getElementById('pConnStatus').textContent = '🟢 ភ្ជាប់ទៅអេក្រង់គ្រូរួចរាល់!';
+        });
+        linkToHost.on('data', (msg) => onHostMsg(msg, slot));
+      });
+    }
+
+    function sendPlayerJoin() {
+      const nm = document.getElementById('pNameInput').value.trim();
+      if (!nm) return alert('សូមវាយបញ្ចូលឈ្មោះជាមុនសិន!');
+      if (!linkToHost || !linkToHost.open) return alert('កំពុងភ្ជាប់... សូមរង់ចាំបន្តិច!');
+      document.getElementById('pHeaderName').textContent = nm;
+      linkToHost.send({ type: 'JOIN', slot: qSlot, name: nm });
+    }
+
+    function onHostMsg(msg, mySlot) {
+      if (msg.type === 'JOINED') {
+        document.getElementById('pJoinCard').classList.add('hidden');
+        if (msg.running) {
+          showPlayerQuestion(msg.question, msg.mode);
+          switchPlayerCard('pQuizCard');
+        } else {
+          switchPlayerCard('pWaitCard');
+        }
+      }
+
+      if (msg.type === 'START') {
+        document.getElementById('pScoreText').textContent = '0';
+        showPlayerQuestion(msg.question, msg.mode);
+        switchPlayerCard('pQuizCard');
+      }
+
+      if (msg.type === 'NEXT_SHARED') {
+        document.getElementById('pScoreText').textContent = msg.score;
+        const fb = document.getElementById('pFeedback');
+        if (msg.winnerSlot === mySlot) {
+          fb.textContent = '🎉 អ្នកឆ្លើយត្រូវមុនគេ (+10)!';
+          fb.className = 'text-xs font-bold mt-1.5 h-4 text-emerald-600';
+        } else {
+          fb.textContent = `⚡ ${msg.winnerName} ឆ្លើយត្រូវមុន!`;
+          fb.className = 'text-xs font-bold mt-1.5 h-4 text-amber-600';
+        }
+        showPlayerQuestion(msg.question, 'shared');
+      }
+
+      if (msg.type === 'NEXT_OWN') {
+        document.getElementById('pScoreText').textContent = msg.score;
+        const fb = document.getElementById('pFeedback');
+        fb.textContent = '🎉 ត្រឹមត្រូវ (+10)! លំហាត់ថ្មី៖';
+        fb.className = 'text-xs font-bold mt-1.5 h-4 text-emerald-600';
+        showPlayerQuestion(msg.question, 'different');
+      }
+
+      if (msg.type === 'RESULT') {
+        document.getElementById('pScoreText').textContent = msg.score;
+        if (!msg.ok) {
+          const fb = document.getElementById('pFeedback');
+          fb.textContent = '❌ មិនទាន់ត្រូវទេ សាកល្បងម្តងទៀត!';
+          fb.className = 'text-xs font-bold mt-1.5 h-4 text-rose-600';
+          clearDigit();
+        }
+      }
+
+      if (msg.type === 'END') {
+        document.getElementById('pEndTitle').textContent = msg.reason || 'បញ្ចប់ការប្រកួត!';
+        switchPlayerCard('pEndCard');
+      }
+    }
+
+    function switchPlayerCard(cardId) {
+      ['pJoinCard', 'pWaitCard', 'pQuizCard', 'pEndCard'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(cardId).classList.remove('hidden');
+    }
+
+    function showPlayerQuestion(q, mode) {
+      document.getElementById('pModeBadge').textContent = mode === 'shared' ? 'សំណួររួមគ្នា' : 'សំណួរផ្សេងគ្នា';
+      document.getElementById('pQuestionText').textContent = `${q.a} × ${q.b} = ?`;
+      clearDigit();
+    }
+
+    function addDigit(d) {
+      if (digits.length >= 3) return;
+      digits += d;
+      document.getElementById('pAnswerPreview').textContent = digits;
+    }
+
+    function clearDigit() {
+      digits = '';
+      document.getElementById('pAnswerPreview').textContent = '?';
+    }
+
+    function sendAnswer() {
+      if (!digits || !linkToHost || !linkToHost.open) return;
+      linkToHost.send({ type: 'ANSWER', slot: qSlot, val: parseInt(digits, 10) });
+    }
+  </script>
+</body>
+</html>
