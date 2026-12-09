@@ -33,14 +33,12 @@
     }
     .scenery-track {
       display: flex;
-      align-items: center;
       width: max-content;
       animation: roadScroll 18s linear infinite;
       animation-play-state: paused;
     }
     .grass-track {
       display: flex;
-      align-items: center;
       width: max-content;
       animation: roadScroll 10.5s linear infinite;
       animation-play-state: paused;
@@ -200,7 +198,7 @@
     <main id="raceStage" class="flex-1 flex flex-col justify-between relative overflow-hidden">
 
       <!-- ផ្ទៃមេឃ + សំណួរផ្នែកខាងលើ + ទេសភាពអមសង្ខាងផ្លូវរំកិល -->
-      <div class="relative min-h-[124px] bg-gradient-to-b from-sky-400 via-sky-200 to-emerald-100 flex flex-col items-center justify-between pt-2 pb-0 overflow-hidden shrink-0">
+      <div class="relative min-h-[120px] bg-gradient-to-b from-sky-400 via-sky-200 to-emerald-100 flex flex-col items-center justify-between pt-2 pb-0 overflow-hidden shrink-0">
         <div class="cloud-slow absolute top-2 left-0 text-3xl opacity-85 pointer-events-none">☁️</div>
         <div class="cloud-mid absolute top-7 left-0 text-2xl opacity-75 pointer-events-none">☁️</div>
         <div class="absolute top-2 right-6 text-3xl pointer-events-none">☀️</div>
@@ -216,12 +214,18 @@
         </div>
 
         <!-- ទេសភាពអមសង្ខាងផ្លូវរំកិលជាប់គ្នាគ្មានដាច់ -->
-        <div class="w-full h-11 flex items-center overflow-hidden pointer-events-none z-10">
-          <div class="scenery-track whitespace-nowrap text-base sm:text-lg font-bold text-slate-800 leading-relaxed">
-            <span>🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 សាលាបឋមសិក្សាសុភមង្គល 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
-            <span>🌲 🏡 លោកគ្រូ គឹម រ៉ន 🌳 🌸 🌲 🏫 🌳 🌻 Telegram: @kimrorn 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
-            <span>🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 សាលាបឋមសិក្សាសុភមង្គល 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
-            <span>🌲 🏡 លោកគ្រូ គឹម រ៉ន 🌳 🌸 🌲 🏫 🌳 🌻 Telegram: @kimrorn 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
+        <div class="w-full h-10 flex items-end overflow-hidden pointer-events-none z-10">
+          <div class="scenery-track whitespace-nowrap text-xl sm:text-2xl leading-none">
+            <span>🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
+            <span>🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
+            <span>🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
+            <span>សាលាបឋមសិក្សាសុភមង្គល 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
+            <span>🌲 🏡លោកគ្រូ គឹម រ៉ន  🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳&nbsp;</span>
+            <span>Telegram:@kimrorn 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
+            <span> 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌳 🌻 &nbsp;</span>
+            <span> 🌸 🌲 🏫 🌳 🌻 🏡 🌳 🌸 🌲 🏫 🌳 🌸 🌲 🏫 🌲&nbsp;</span>
+            <span> 🏫 🌳 🌻 🏡 &nbsp;</span>
+            <span> 🏫 🌳  &nbsp;</span>
           </div>
         </div>
       </div>
@@ -242,7 +246,9 @@
             <span>🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 &nbsp;</span>
             <span>🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 &nbsp;</span>
             <span>🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 &nbsp;</span>
-            <span>🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 &nbsp;</span>
+            <span>🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿  &nbsp;</span>
+            <span>🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱  &nbsp;</span>
+            <span>🌿 🌱 🌼 🍀  &nbsp;</span>
           </div>
         </div>
       </div>
@@ -634,6 +640,7 @@
         const p = state.players[slot];
         const badgeClass = LANE_COLORS[(slot - 1) % LANE_COLORS.length];
 
+        // កាតក្នុងផ្ទាំងស្លាយ (ធំច្បាស់)
         compactGrid.innerHTML += `
           <div onclick="openSingleQrZoom(${slot})" title="ចុចដើម្បីពង្រីក QR ធំ"
                class="cursor-pointer flex items-center gap-3 bg-slate-50 hover:bg-indigo-50/70 border-2 border-slate-200 hover:border-indigo-400 rounded-2xl p-2.5 transition">
@@ -654,6 +661,7 @@
           </div>
         `;
 
+        // កាតក្នុងផ្ទាំងពេញអេក្រង់ (ធំខ្លាំងងាយស្កេនពីចម្ងាយ)
         modalGrid.innerHTML += `
           <div onclick="openSingleQrZoom(${slot})"
                class="cursor-pointer bg-white text-slate-900 rounded-2xl p-3 flex flex-col items-center text-center shadow-lg border-2 border-amber-300 hover:scale-[1.02] transition">
@@ -736,10 +744,12 @@
       document.getElementById('singleQrZoomModal').classList.add('hidden');
     }
 
+    // ==================== ជួរទីលានរីក ឬរួមតាមចំនួនសិស្ស ====================
     function buildLanesDOM() {
       const container = document.getElementById('lanesContainer');
       const count = state.playerCount;
 
+      // កំណត់ទំហំតួអង្គ និងអក្សរតាមចំនួនសិស្ស (ធំពេលតិច រួមតូចពេលច្រើន)
       let avatarSizeClass = 'text-4xl sm:text-5xl';
       let tagTextClass = 'text-xs';
       let minRowPx = 68;
@@ -757,6 +767,7 @@
         tagTextClass = 'text-[11px]';
         minRowPx = 48;
       } else {
+        // 8 - 10 នាក់
         avatarSizeClass = 'text-xl sm:text-2xl';
         tagTextClass = 'text-[10px]';
         minRowPx = 38;
@@ -787,6 +798,7 @@
       const slot = parseInt(msg.slot, 10);
       if (slot < 1 || slot > MAX_PLAYERS) return;
 
+      // បើសិស្សស្កេន slot ធំជាងចំនួនដែលកំពុងកំណត់ ពង្រីកចំនួនជួរដោយស្វ័យប្រវត្តិ (មុនពេលចាប់ផ្តើម)
       if (!state.running && slot > state.playerCount) {
         state.playerCount = slot;
         document.getElementById('playerCountSelect').value = String(slot);
@@ -984,6 +996,7 @@
       }
       list.sort((a, b) => (b.score - a.score) || (b.pos - a.pos));
 
+      // បង្ហាញពានទី 1, ទី 2, ទី 3 (បើមានតិចជាង 3 នាក់ លាក់កន្លែងដែលមិនមាន)
       for (let rank = 1; rank <= 3; rank++) {
         const item = list[rank - 1];
         const avEl = document.getElementById(`podAv${rank}`);
@@ -999,6 +1012,7 @@
         }
       }
 
+      // ចំណាត់ថ្នាក់ទី 4 ដល់ទី 10
       const extraBox = document.getElementById('otherRanksList');
       if (list.length > 3) {
         extraBox.innerHTML = list.slice(3).map((item, idx) => `
@@ -1147,7 +1161,31 @@
         try { pClient.destroy(); } catch (e) {}
       }
 
-      pClient = new Peer({ debug: 1 });
+      pClient = new Peer({
+        debug: 1,
+        config: {
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:global.stun.twilio.com:3478' },
+            {
+              urls: 'turn:openrelay.metered.ca:80',
+              username: 'openrelayproject',
+              credential: 'openrelayproject'
+            },
+            {
+              urls: 'turn:openrelay.metered.ca:443',
+              username: 'openrelayproject',
+              credential: 'openrelayproject'
+            },
+            {
+              urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+              username: 'openrelayproject',
+              credential: 'openrelayproject'
+            }
+          ]
+        }
+      });
 
       pClient.on('open', () => {
         const conn = pClient.connect(hostId, { reliable: true });
@@ -1155,11 +1193,13 @@
 
         const connectTimeout = setTimeout(() => {
           if (!isConnectedToHost) {
-            statusEl.textContent = '⚠️ ការភ្ជាប់យឺត — កំពុងព្យាយាមម្តងទៀត...';
-            statusEl.className = 'text-xs text-rose-600 mt-2.5 font-semibold';
+            statusEl.innerHTML =
+              '⚠️ ការភ្ជាប់យឺតលើបណ្តាញទូរសព្ទនេះ — កំពុងសាកល្បងម្តងទៀត...<br>' +
+              '<span class="text-[11px] text-slate-600">បើនៅជាប់៖ សូមសាកប្តូរពី Wi-Fi ទៅ 4G/5G (ឬបញ្ច្រាសវិញ) ឬបិទ VPN</span>';
+            statusEl.className = 'text-xs text-rose-600 mt-2.5 font-semibold leading-relaxed';
             connectToHostPeer(hostId, slot);
           }
-        }, 8000);
+        }, 7000);
 
         conn.on('open', () => {
           clearTimeout(connectTimeout);
@@ -1183,7 +1223,7 @@
         conn.on('error', () => {
           clearTimeout(connectTimeout);
           isConnectedToHost = false;
-          statusEl.textContent = '⚠️ មិនអាចភ្ជាប់បាន — សូមពិនិត្យអ៊ីនធឺណិត ឬបិទ VPN/Ad-block';
+          statusEl.textContent = '⚠️ មិនអាចភ្ជាប់បាន — សូមសាកល្បងប្តូរបណ្តាញ ឬបិទ VPN';
           statusEl.className = 'text-xs text-rose-600 mt-2.5 font-semibold';
         });
       });
