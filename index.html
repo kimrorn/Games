@@ -33,12 +33,14 @@
     }
     .scenery-track {
       display: flex;
+      align-items: center;
       width: max-content;
       animation: roadScroll 18s linear infinite;
       animation-play-state: paused;
     }
     .grass-track {
       display: flex;
+      align-items: center;
       width: max-content;
       animation: roadScroll 10.5s linear infinite;
       animation-play-state: paused;
@@ -112,6 +114,7 @@
         <div class="flex items-center gap-1 bg-indigo-900 px-2.5 py-1 rounded-xl border border-indigo-700 text-xs">
           <span>👥</span>
           <select id="playerCountSelect" onchange="changePlayerCount(this.value)" class="bg-transparent text-white font-bold outline-none cursor-pointer">
+            <option value="1" class="bg-slate-800">1 នាក់</option>
             <option value="2" class="bg-slate-800">2 នាក់</option>
             <option value="3" class="bg-slate-800" selected>3 នាក់</option>
             <option value="4" class="bg-slate-800">4 នាក់</option>
@@ -197,7 +200,7 @@
     <main id="raceStage" class="flex-1 flex flex-col justify-between relative overflow-hidden">
 
       <!-- ផ្ទៃមេឃ + សំណួរផ្នែកខាងលើ + ទេសភាពអមសង្ខាងផ្លូវរំកិល -->
-      <div class="relative min-h-[120px] bg-gradient-to-b from-sky-400 via-sky-200 to-emerald-100 flex flex-col items-center justify-between pt-2 pb-0 overflow-hidden shrink-0">
+      <div class="relative min-h-[124px] bg-gradient-to-b from-sky-400 via-sky-200 to-emerald-100 flex flex-col items-center justify-between pt-2 pb-0 overflow-hidden shrink-0">
         <div class="cloud-slow absolute top-2 left-0 text-3xl opacity-85 pointer-events-none">☁️</div>
         <div class="cloud-mid absolute top-7 left-0 text-2xl opacity-75 pointer-events-none">☁️</div>
         <div class="absolute top-2 right-6 text-3xl pointer-events-none">☀️</div>
@@ -213,18 +216,12 @@
         </div>
 
         <!-- ទេសភាពអមសង្ខាងផ្លូវរំកិលជាប់គ្នាគ្មានដាច់ -->
-        <div class="w-full h-10 flex items-end overflow-hidden pointer-events-none z-10">
-          <div class="scenery-track whitespace-nowrap text-xl sm:text-2xl leading-none">
-            <span>🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
-            <span>🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
-            <span>🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
-            <span>សាលាបឋមសិក្សាសុភមង្គល 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
-            <span>🌲 🏡លោកគ្រូ គឹម រ៉ន  🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳&nbsp;</span>
-            <span>Telegram:@kimrorn 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
-            <span> 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌸 🌲 🏫 🌳 🌻 🌲 🏡 🌳 🌸 🌳 🌻 &nbsp;</span>
-            <span> 🌸 🌲 🏫 🌳 🌻 🏡 🌳 🌸 🌲 🏫 🌳 🌸 🌲 🏫 🌲&nbsp;</span>
-            <span> 🏫 🌳 🌻 🏡 &nbsp;</span>
-            <span> 🏫 🌳  &nbsp;</span>
+        <div class="w-full h-11 flex items-center overflow-hidden pointer-events-none z-10">
+          <div class="scenery-track whitespace-nowrap text-base sm:text-lg font-bold text-slate-800 leading-relaxed">
+            <span>🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 សាលាបឋមសិក្សាសុភមង្គល 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
+            <span>🌲 🏡 លោកគ្រូ គឹម រ៉ន 🌳 🌸 🌲 🏫 🌳 🌻 Telegram: @kimrorn 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
+            <span>🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 សាលាបឋមសិក្សាសុភមង្គល 🌻 🌲 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
+            <span>🌲 🏡 លោកគ្រូ គឹម រ៉ន 🌳 🌸 🌲 🏫 🌳 🌻 Telegram: @kimrorn 🏡 🌳 🌸 🌲 🏫 🌳 🌻 &nbsp;</span>
           </div>
         </div>
       </div>
@@ -245,9 +242,7 @@
             <span>🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 &nbsp;</span>
             <span>🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 &nbsp;</span>
             <span>🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 &nbsp;</span>
-            <span>🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿  &nbsp;</span>
-            <span>🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱  &nbsp;</span>
-            <span>🌿 🌱 🌼 🍀  &nbsp;</span>
+            <span>🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 🌿 🌱 🌼 🍀 &nbsp;</span>
           </div>
         </div>
       </div>
@@ -639,7 +634,6 @@
         const p = state.players[slot];
         const badgeClass = LANE_COLORS[(slot - 1) % LANE_COLORS.length];
 
-        // កាតក្នុងផ្ទាំងស្លាយ (ធំច្បាស់)
         compactGrid.innerHTML += `
           <div onclick="openSingleQrZoom(${slot})" title="ចុចដើម្បីពង្រីក QR ធំ"
                class="cursor-pointer flex items-center gap-3 bg-slate-50 hover:bg-indigo-50/70 border-2 border-slate-200 hover:border-indigo-400 rounded-2xl p-2.5 transition">
@@ -660,7 +654,6 @@
           </div>
         `;
 
-        // កាតក្នុងផ្ទាំងពេញអេក្រង់ (ធំខ្លាំងងាយស្កេនពីចម្ងាយ)
         modalGrid.innerHTML += `
           <div onclick="openSingleQrZoom(${slot})"
                class="cursor-pointer bg-white text-slate-900 rounded-2xl p-3 flex flex-col items-center text-center shadow-lg border-2 border-amber-300 hover:scale-[1.02] transition">
@@ -743,12 +736,10 @@
       document.getElementById('singleQrZoomModal').classList.add('hidden');
     }
 
-    // ==================== ជួរទីលានរីក ឬរួមតាមចំនួនសិស្ស ====================
     function buildLanesDOM() {
       const container = document.getElementById('lanesContainer');
       const count = state.playerCount;
 
-      // កំណត់ទំហំតួអង្គ និងអក្សរតាមចំនួនសិស្ស (ធំពេលតិច រួមតូចពេលច្រើន)
       let avatarSizeClass = 'text-4xl sm:text-5xl';
       let tagTextClass = 'text-xs';
       let minRowPx = 68;
@@ -766,7 +757,6 @@
         tagTextClass = 'text-[11px]';
         minRowPx = 48;
       } else {
-        // 8 - 10 នាក់
         avatarSizeClass = 'text-xl sm:text-2xl';
         tagTextClass = 'text-[10px]';
         minRowPx = 38;
@@ -797,7 +787,6 @@
       const slot = parseInt(msg.slot, 10);
       if (slot < 1 || slot > MAX_PLAYERS) return;
 
-      // បើសិស្សស្កេន slot ធំជាងចំនួនដែលកំពុងកំណត់ ពង្រីកចំនួនជួរដោយស្វ័យប្រវត្តិ (មុនពេលចាប់ផ្តើម)
       if (!state.running && slot > state.playerCount) {
         state.playerCount = slot;
         document.getElementById('playerCountSelect').value = String(slot);
@@ -995,7 +984,6 @@
       }
       list.sort((a, b) => (b.score - a.score) || (b.pos - a.pos));
 
-      // បង្ហាញពានទី 1, ទី 2, ទី 3 (បើមានតិចជាង 3 នាក់ លាក់កន្លែងដែលមិនមាន)
       for (let rank = 1; rank <= 3; rank++) {
         const item = list[rank - 1];
         const avEl = document.getElementById(`podAv${rank}`);
@@ -1011,7 +999,6 @@
         }
       }
 
-      // ចំណាត់ថ្នាក់ទី 4 ដល់ទី 10
       const extraBox = document.getElementById('otherRanksList');
       if (list.length > 3) {
         extraBox.innerHTML = list.slice(3).map((item, idx) => `
@@ -1134,8 +1121,11 @@
     }
 
     // ==================== ផ្នែកទូរសព្ទសិស្ស (PLAYER) ====================
+    let pClient = null;
     let linkToHost = null;
     let digits = '';
+    let pendingJoinName = '';
+    let isConnectedToHost = false;
 
     function setupPlayer(hostId, slot) {
       const av = AVATAR[slot] || '🏃';
@@ -1145,22 +1135,92 @@
       document.getElementById('pHeaderSlot').textContent = `សិស្សទី ${slot}`;
       document.getElementById('pJoinHint').textContent = `អ្នកកំពុងចូលជា ${av} សិស្សទី ${slot}`;
 
-      const pClient = new Peer();
+      connectToHostPeer(hostId, slot);
+    }
+
+    function connectToHostPeer(hostId, slot) {
+      const statusEl = document.getElementById('pConnStatus');
+      statusEl.textContent = '⏳ កំពុងភ្ជាប់ទៅកាន់អេក្រង់គ្រូ...';
+      statusEl.className = 'text-xs text-indigo-600 mt-2.5 font-medium';
+
+      if (pClient) {
+        try { pClient.destroy(); } catch (e) {}
+      }
+
+      pClient = new Peer({ debug: 1 });
+
       pClient.on('open', () => {
-        linkToHost = pClient.connect(hostId);
-        linkToHost.on('open', () => {
-          document.getElementById('pConnStatus').textContent = '🟢 ភ្ជាប់ទៅអេក្រង់គ្រូរួចរាល់!';
+        const conn = pClient.connect(hostId, { reliable: true });
+        linkToHost = conn;
+
+        const connectTimeout = setTimeout(() => {
+          if (!isConnectedToHost) {
+            statusEl.textContent = '⚠️ ការភ្ជាប់យឺត — កំពុងព្យាយាមម្តងទៀត...';
+            statusEl.className = 'text-xs text-rose-600 mt-2.5 font-semibold';
+            connectToHostPeer(hostId, slot);
+          }
+        }, 8000);
+
+        conn.on('open', () => {
+          clearTimeout(connectTimeout);
+          isConnectedToHost = true;
+          statusEl.textContent = '🟢 ភ្ជាប់ទៅអេក្រង់គ្រូរួចរាល់!';
+          statusEl.className = 'text-xs text-emerald-700 mt-2.5 font-bold';
+
+          if (pendingJoinName) {
+            completeJoin(pendingJoinName, slot);
+          }
         });
-        linkToHost.on('data', (msg) => onHostMsg(msg, slot));
+
+        conn.on('data', (msg) => onHostMsg(msg, slot));
+
+        conn.on('close', () => {
+          isConnectedToHost = false;
+          statusEl.textContent = '🔴 ដាច់ការភ្ជាប់ — កំពុងភ្ជាប់ឡើងវិញ...';
+          statusEl.className = 'text-xs text-rose-600 mt-2.5 font-semibold';
+        });
+
+        conn.on('error', () => {
+          clearTimeout(connectTimeout);
+          isConnectedToHost = false;
+          statusEl.textContent = '⚠️ មិនអាចភ្ជាប់បាន — សូមពិនិត្យអ៊ីនធឺណិត ឬបិទ VPN/Ad-block';
+          statusEl.className = 'text-xs text-rose-600 mt-2.5 font-semibold';
+        });
+      });
+
+      pClient.on('error', () => {
+        statusEl.textContent = '⚠️ បញ្ហាបណ្តាញទូរសព្ទ — កំពុងព្យាយាមភ្ជាប់ឡើងវិញ...';
+        statusEl.className = 'text-xs text-rose-600 mt-2.5 font-semibold';
+        setTimeout(() => {
+          if (!isConnectedToHost) connectToHostPeer(hostId, slot);
+        }, 3000);
       });
     }
 
     function sendPlayerJoin() {
       const nm = document.getElementById('pNameInput').value.trim();
-      if (!nm) return alert('សូមវាយបញ្ចូលឈ្មោះជាមុនសិន!');
-      if (!linkToHost || !linkToHost.open) return alert('កំពុងភ្ជាប់... សូមរង់ចាំបន្តិច!');
+      const statusEl = document.getElementById('pConnStatus');
+
+      if (!nm) {
+        statusEl.textContent = '⚠️ សូមវាយបញ្ចូលឈ្មោះរបស់អ្នកជាមុនសិន!';
+        statusEl.className = 'text-xs text-rose-600 mt-2.5 font-bold';
+        return;
+      }
+
+      pendingJoinName = nm;
       document.getElementById('pHeaderName').textContent = nm;
-      linkToHost.send({ type: 'JOIN', slot: qSlot, name: nm });
+
+      if (linkToHost && linkToHost.open) {
+        completeJoin(nm, qSlot);
+      } else {
+        statusEl.textContent = '⏳ កំពុងភ្ជាប់... ឈ្មោះនឹងបញ្ជូនដោយស្វ័យប្រវត្តិភ្លាមពេលភ្ជាប់រួច!';
+        statusEl.className = 'text-xs text-amber-700 mt-2.5 font-bold';
+      }
+    }
+
+    function completeJoin(nm, slot) {
+      pendingJoinName = '';
+      linkToHost.send({ type: 'JOIN', slot: slot, name: nm });
     }
 
     function onHostMsg(msg, mySlot) {
