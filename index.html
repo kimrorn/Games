@@ -1269,7 +1269,7 @@ conn.on('error', (err) => {
           if (!isConnectedToHost) connectToHostPeer(hostId, slot);
         }, 3000);
       });
-    }
+    });
 
     function sendPlayerJoin() {
       const nm = document.getElementById('pNameInput').value.trim();
