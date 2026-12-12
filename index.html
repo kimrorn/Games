@@ -1224,7 +1224,7 @@
             statusEl.className = 'text-xs text-rose-600 mt-2.5 font-semibold leading-relaxed';
             connectToHostPeer(hostId, slot);
           }
-        }, 7000);
+        }, 15000);
 
         conn.on('open', () => {
           clearTimeout(connectTimeout);
@@ -1245,13 +1245,22 @@
           statusEl.className = 'text-xs text-rose-600 mt-2.5 font-semibold';
         });
 
-        conn.on('error', () => {
-          clearTimeout(connectTimeout);
-          isConnectedToHost = false;
-          statusEl.textContent = '⚠️ មិនអាចភ្ជាប់បាន — សូមសាកល្បងប្តូរបណ្តាញ ឬបិទ VPN';
-          statusEl.className = 'text-xs text-rose-600 mt-2.5 font-semibold';
-        });
-      });
+conn.on('error', (err) => {
+
+  console.error('Connection Error:', err);
+
+  clearTimeout(connectTimeout);
+
+  isConnectedToHost = false;
+
+  statusEl.textContent =
+    'Connection Error: ' +
+    (err.type || err.message || 'Unknown Error');
+
+  statusEl.className =
+    'text-xs text-rose-600 mt-2.5 font-semibold';
+
+});
 
       pClient.on('error', () => {
         statusEl.textContent = '⚠️ បញ្ហាបណ្តាញទូរសព្ទ — កំពុងព្យាយាមភ្ជាប់ឡើងវិញ...';
