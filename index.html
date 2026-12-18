@@ -21,9 +21,47 @@
 const $=id=>document.getElementById(id),icons=['🐰','🦊','🐼','🐸','🐯','🐨','🦁','🐵','🐷','🐧'];
 const url=new URL(location.href),hostId=url.searchParams.get('host'),slot=Number(url.searchParams.get('slot')),isPlayer=url.searchParams.has('host')&&url.searchParams.has('slot');
 const safe=s=>String(s??'').replace(/[<>\x00-\x1f]/g,'').trim().slice(0,28),escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const idOK=/^mathrace-[a-z0-9]{16,32}$/.test(hostId||''),ice=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
-// Optional: supply valid short-lived TURN relay credentials from a trusted TURN provider.
-const turn={urls:'',username:'',credential:''};if(turn.urls&&turn.username&&turn.credential)ice.push(turn);
+const idOK=/^mathrace-[a-z0-9]{16,32}$/.test(hostId||'');
+
+// ============================================================
+//  ★★★  TURN SERVER CONFIGURATION (Metered Open Relay)  ★★★
+// ============================================================
+// 1. ទៅ https://dashboard.metered.ca/signup  → បង្កើតគណនីឥតគិតថ្លៃ
+// 2. ទៅ TURN Server → Credentials → Create Credential
+// 3. ចុច Get credential → Show ICE Servers Array
+// 4. ចម្លង username និង credential មកដាក់ខាងក្រោមនេះ
+// ============================================================
+const TURN_USERNAME = 'bbbc6185840db302c091c15f';      // ← ដាក់ username ពី Metered នៅទីនេះ
+const TURN_CREDENTIAL = 'S1i5u+jmY0Gm6g8X';  // ← ដាក់ credential/password ពី Metered នៅទីនេះ
+
+const ice = [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' },
+  { urls: 'stun:stun.relay.metered.ca:80' },
+  // TURN servers (port 80 + 443 ដើម្បីឆ្លងកាត់ firewall)
+  {
+    urls: 'turn:global.relay.metered.ca:80',
+    username: TURN_USERNAME,
+    credential: TURN_CREDENTIAL
+  },
+  {
+    urls: 'turn:global.relay.metered.ca:80?transport=tcp',
+    username: TURN_USERNAME,
+    credential: TURN_CREDENTIAL
+  },
+  {
+    urls: 'turn:global.relay.metered.ca:443',
+    username: TURN_USERNAME,
+    credential: TURN_CREDENTIAL
+  },
+  {
+    urls: 'turns:global.relay.metered.ca:443?transport=tcp',
+    username: TURN_USERNAME,
+    credential: TURN_CREDENTIAL
+  }
+];
+// ============================================================
+
 const opts={secure:true,debug:1,config:{iceServers:ice,iceTransportPolicy:'all'}};
 let peer,conn,retryTimer,connectTimeout,tries=0,closed=false,voice=false,audio,musicInterval,confettiFrame;
 let count=4,mode='individual',phase='lobby',remaining=600,endsAt=0,ticker,shared=null,sharedSeq=0,resetVersion=0;
